@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After Class — Pune on foot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+<a class="brand" href="#top" aria-label="After Class home"><svg aria-hidden="true" viewBox="0 0 48 41"><circle cx="24" cy="20" r="19" fill="#ed5228"/><path d="M0 33 15 15 24 26 30 19 48 36H0" fill="#122e29" stroke="#fbf8ef" stroke-width="2"/><path d="M6 40H43" stroke="#122e29" stroke-width="3"/></svg>After Class</a>
+<nav aria-label="Main"><a href="#walks">Walks</a><a href="#tips">First walk</a><a href="#about">About</a></nav>
+<div class="actions"><button id="night" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button><a class="button small" href="#walks">Find a walk</a></div>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div>
+<p class="label"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></svg>Pune walking guide</p>
+<h1 id="title">Close the laptop.<br><em>Catch the sun.</em></h1>
+<p class="intro">A student’s guide to exploring Pune on foot. Pick a trail, grab a friend and leave the screens behind for a while.</p>
+<a class="button" href="#walks">Explore walks</a>
+</div>
+<img class="hero-art" alt="Two friends on a ridge overlooking Pune at sunset" src="pune.webp">
+</section>
+<section id="walks">
+<div class="toolbar"><h2>Pick a walk</h2>
+<div class="filters" role="group" aria-label="Filter walks" hidden>
+<button aria-pressed="true">All walks</button><button aria-pressed="false">Hills</button><button aria-pressed="false">City</button><button aria-pressed="false">Parks</button>
+</div></div>
+<div class="grid">
+<article data-kind="Hills"><img src="ridge.svg" alt=""><small>Hills · Uneven ground</small><h3>Vetal Tekdi</h3><p>Follow the ridge for an open view of the city. Pause at a clearing and try to spot your neighbourhood.</p>
+<details name="walk"><summary>Walk notes</summary><p>Choose a marked path and leave enough daylight for the return. Shoes with good grip help on loose stones.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Vetal+Tekdi+Pune">View on Google Maps</a></details></article>
+<article data-kind="City"><img src="city.svg" alt=""><small>City · Street photography</small><h3>Old Pune</h3><p>Start near Shaniwar Wada and take a slow loop through the lanes. Look up for carved balconies and old signs.</p>
+<details name="walk"><summary>Walk notes</summary><p>Pick a meeting point before entering busy streets. Ask permission before photographing people or private courtyards.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Shaniwar+Wada+Pune">View on Google Maps</a></details></article>
+<article data-kind="Parks"><img src="park.svg" alt=""><small>Parks · Garden paths</small><h3>Saras Baug</h3><p>Take a break from traffic on a garden path. Walk a lap, find a shady bench and listen for birds.</p>
+<details name="walk"><summary>Walk notes</summary><p>Check garden opening times before leaving. Keep to the paths and carry any snack wrappers home.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Saras+Baug+Pune">View on Google Maps</a></details></article>
+</div></section>
+<section id="tips"><h2>First walk?</h2><p>Start with a short route. Check the weather and local access, pack water and agree on a meeting point. Tell a friend where you’re going if you walk alone.</p></section>
+<section id="about"><h2>About After Class</h2><p>A student project by Pranav Pawar for the time between the last lecture and sunset. These are ideas for independent walks around Pune.</p></section>
+</main>
+<footer>After Class · Pune, India<a href="#top">Back to top</a></footer>
+<script>
+const night = document.querySelector('#night');
+night.hidden = false;
+function mode(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  night.setAttribute('aria-pressed', dark);
+}
+try { mode(localStorage.getItem('walk-theme') === 'dark'); } catch {}
+night.addEventListener('click', () => {
+  const dark = !document.documentElement.classList.contains('dark');
+  mode(dark);
+  try { localStorage.setItem('walk-theme', dark ? 'dark' : 'light'); } catch {}
+});
+const filters = document.querySelector('.filters');
+filters.hidden = false;
+filters.addEventListener('click', event => {
+  const selected = event.target.closest('button');
+  if (!selected) return;
+  for (const button of filters.children) button.setAttribute('aria-pressed', button === selected);
+  for (const walk of document.querySelectorAll('[data-kind]')) {
+    walk.hidden = selected !== filters.firstElementChild && walk.dataset.kind !== selected.textContent;
+  }
+});
+</script>
+</body></html>
