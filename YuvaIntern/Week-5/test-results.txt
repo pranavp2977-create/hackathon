@@ -1,0 +1,37 @@
+113 widths passed
+320 OK
+360 OK
+axe 390 #/ []
+axe 390 #/walk/ridge []
+axe 390 #/guide []
+axe 390 #/saved []
+axe 390 #/abc []
+390 OK
+480 OK
+580 OK
+720 OK
+721 OK
+768 OK
+axe 820 #/ []
+axe 820 #/walk/ridge []
+axe 820 #/guide []
+axe 820 #/saved []
+axe 820 #/abc []
+820 OK
+900 OK
+901 OK
+1000 OK
+1024 OK
+1152 OK
+axe 1280 #/ []
+axe 1280 #/walk/ridge []
+axe 1280 #/guide []
+axe 1280 #/saved []
+axe 1280 #/abc []
+1280 OK
+1366 OK
+1440 OK
+1536 OK
+Storage OK
+100 changes, one document, no page errors
+One activation saved exactly one walk
