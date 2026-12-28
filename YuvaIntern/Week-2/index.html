@@ -27,6 +27,7 @@
 <div class="filters" role="group" aria-label="Filter walks" hidden>
 <button aria-pressed="true">All walks</button><button aria-pressed="false">Hills</button><button aria-pressed="false">City</button><button aria-pressed="false">Parks</button>
 </div></div>
+<p role="status" class="visually-hidden" id="filter-result"></p>
 <div class="grid">
 <article data-kind="Hills"><img src="ridge.svg" alt=""><small>Hills · Uneven ground</small><h3>Vetal Tekdi</h3><p>Follow the ridge for an open view of the city. Pause at a clearing and try to spot your neighbourhood.</p>
 <details name="walk"><summary>Walk notes</summary><p>Choose a marked path and leave enough daylight for the return. Shoes with good grip help on loose stones.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Vetal+Tekdi+Pune">View on Google Maps</a></details></article>
@@ -53,14 +54,22 @@ night.addEventListener('click', () => {
   try { localStorage.setItem('walk-theme', dark ? 'dark' : 'light'); } catch {}
 });
 const filters = document.querySelector('.filters');
+const result = document.querySelector('#filter-result');
+const cards = [...document.querySelectorAll('[data-kind]')];
 filters.hidden = false;
 filters.addEventListener('click', event => {
   const selected = event.target.closest('button');
   if (!selected) return;
   for (const button of filters.children) button.setAttribute('aria-pressed', button === selected);
-  for (const walk of document.querySelectorAll('[data-kind]')) {
-    walk.hidden = selected !== filters.firstElementChild && walk.dataset.kind !== selected.textContent;
+  const showAll = selected === filters.firstElementChild;
+  const visible = [];
+  for (const walk of cards) {
+    walk.hidden = !showAll && walk.dataset.kind !== selected.textContent;
+    if (!walk.hidden) visible.push(walk.querySelector('h3').textContent);
   }
+  result.textContent = showAll
+    ? 'Showing all ' + visible.length + ' walks.'
+    : 'Showing ' + visible.join(', ') + '.';
 });
 </script>
 </body></html>
