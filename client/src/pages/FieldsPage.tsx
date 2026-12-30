@@ -139,7 +139,7 @@ export const FieldsPage: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition">
+                <h3 className="font-bold break-words text-white text-base group-hover:text-emerald-300 transition">
                   {field.name}
                 </h3>
 
@@ -228,7 +228,7 @@ export const FieldsPage: React.FC = () => {
       {/* Register Field Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="glass-panel-elevated rounded-3xl p-6 border border-slate-700 max-w-lg w-full shadow-2xl relative">
+          <div className="glass-panel-elevated rounded-3xl p-6 border border-slate-700 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl relative">
             <button
               onClick={() => setIsModalOpen(false)}
               className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300"

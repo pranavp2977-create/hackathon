@@ -116,3 +116,7 @@
     background-color: #f9fafb !important;
   }
 }
+
+@media print {
+  .text-emerald-300 { color: #065f46 !important; }
+}

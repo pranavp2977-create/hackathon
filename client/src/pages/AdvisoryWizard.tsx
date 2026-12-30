@@ -18,6 +18,7 @@ import {
   Gauge
 } from 'lucide-react';
 import { useFields, useGenerateAdvisory } from '../hooks/useAgriApi';
+import { isDemo } from '../demo/store';
 import { SEASONS } from '@shared/schema';
 
 export const AdvisoryWizard: React.FC = () => {
@@ -56,10 +57,24 @@ export const AdvisoryWizard: React.FC = () => {
 
   const selectedField = fields?.find(f => f.id === fieldId);
 
+  React.useEffect(() => { window.scrollTo(0, 0); }, [step]);
+
   const handleNext = () => {
     setFormError(null);
     if (step === 1 && !fieldId) {
       setFormError('Please select a target field plot.');
+      return;
+    }
+    if (step === 2 && !(organicCarbonPercent >= 0.1 && organicCarbonPercent <= 5)) {
+      window.scrollTo(0, 0);
+      setFormError('Enter organic carbon between 0.1% and 5%.');
+      return;
+    }
+    if (step === 3 && !(avgTemperatureCelsius >= -20 && avgTemperatureCelsius <= 60 &&
+      rainfallForecastMm >= 0 && rainfallForecastMm <= 5000 &&
+      relativeHumidityPercent >= 10 && relativeHumidityPercent <= 100)) {
+      window.scrollTo(0, 0);
+      setFormError('Enter a temperature from −20 to 60 °C, rainfall from 0 to 5,000 mm and humidity from 10 to 100%.');
       return;
     }
     setStep(prev => Math.min(prev + 1, 4));
@@ -97,7 +112,7 @@ export const AdvisoryWizard: React.FC = () => {
       });
 
       // Trigger celebration confetti
-      confetti({
+      if (!isDemo) confetti({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
@@ -105,7 +120,7 @@ export const AdvisoryWizard: React.FC = () => {
       });
 
       // Redirect to newly generated advisory
-      navigate(`/advisory/${result.id}`);
+      navigate(`${isDemo ? '/agri' : ''}/advisory/${result.id}`);
     } catch (err: any) {
       setFormError(err.message || 'Advisory synthesis failed');
     }
@@ -117,34 +132,34 @@ export const AdvisoryWizard: React.FC = () => {
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800">
           <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-          Powered by Gemini 2.5 Pro Agronomic Core
+          {isDemo ? 'Field planner' : 'Powered by Gemini 2.5 Pro Agronomic Core'}
         </div>
-        <h1 className="text-3xl font-black text-white tracking-tight">Precision Advisory Generator</h1>
+        <h1 className="text-3xl font-black text-white tracking-tight">Create a crop calendar</h1>
         <p className="text-xs text-slate-400 max-w-lg mx-auto">
-          Calibrate soil electrochemical telemetry and regional micro-climate models to generate an automated phenological crop blueprint.
+          Choose a field, enter its soil readings and add a seasonal forecast.
         </p>
       </div>
 
       {/* Step Indicators */}
       <div className="grid grid-cols-4 gap-2">
         {[
-          { num: 1, label: 'Plot & Season' },
-          { num: 2, label: 'Soil Metrics' },
-          { num: 3, label: 'Climate Context' },
-          { num: 4, label: 'Synthesize' },
+          { num: 1, label: 'Field' },
+          { num: 2, label: 'Soil' },
+          { num: 3, label: 'Weather' },
+          { num: 4, label: 'Review' },
         ].map((s) => (
           <div
             key={s.num}
-            className={`p-3 rounded-xl border text-center transition-all ${
+            className={`py-3 px-1 rounded-xl border text-center transition-all ${
               step === s.num
                 ? 'bg-emerald-500/15 border-emerald-500 text-emerald-400 font-bold'
                 : step > s.num
                 ? 'bg-slate-900 border-slate-700 text-slate-300 font-medium'
-                : 'bg-slate-950/50 border-slate-800/80 text-slate-600'
+                : 'bg-slate-950/50 border-slate-800/80 text-slate-400'
             }`}
           >
             <div className="text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-1.5">
-              {step > s.num ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : `Step 0${s.num}`}
+              {step > s.num ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : `0${s.num}`}
             </div>
             <div className="text-xs truncate mt-0.5">{s.label}</div>
           </div>
@@ -165,8 +180,8 @@ export const AdvisoryWizard: React.FC = () => {
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-bold text-white mb-1">Target Farm Plot & Cropping Cycle</h3>
-              <p className="text-xs text-slate-400">Select the operational parcel and planned seasonal sowing window.</p>
+              <h3 className="text-lg font-bold text-white mb-1">Field and growing season</h3>
+              <p className="text-xs text-slate-400">Choose a plot and the season you want to explore.</p>
             </div>
 
             {/* Field Plot Picker */}
@@ -178,7 +193,8 @@ export const AdvisoryWizard: React.FC = () => {
                     key={f.id}
                     type="button"
                     onClick={() => setFieldId(f.id)}
-                    className={`p-4 rounded-2xl border text-left transition-all ${
+                    aria-pressed={fieldId === f.id}
+                    className={`min-w-0 p-4 rounded-2xl border text-left transition-all ${
                       fieldId === f.id
                         ? 'bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-950/30'
                         : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
@@ -205,6 +221,7 @@ export const AdvisoryWizard: React.FC = () => {
                   <button
                     key={season}
                     type="button"
+                    aria-pressed={targetSeason === season}
                     onClick={() => setTargetSeason(season)}
                     className={`p-3 rounded-xl border text-center transition ${
                       targetSeason === season
@@ -222,11 +239,12 @@ export const AdvisoryWizard: React.FC = () => {
             {/* Optional Crop Preferences */}
             <div>
               <label className="block text-xs font-mono text-slate-300 mb-1">
-                Target Crop Preferences or Constraints (Optional)
+                {isDemo ? 'Crop name (optional)' : 'Target Crop Preferences or Constraints (Optional)'}
               </label>
               <input
                 type="text"
-                placeholder="e.g. Prefer Basmati Paddy or high-protein legumes, no transgenic crops"
+                maxLength={isDemo ? 50 : undefined}
+                placeholder={isDemo ? 'e.g. Soybean' : 'e.g. Prefer Basmati Paddy or high-protein legumes, no transgenic crops'}
                 value={cropPreferences}
                 onChange={(e) => setCropPreferences(e.target.value)}
                 className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
@@ -239,9 +257,9 @@ export const AdvisoryWizard: React.FC = () => {
         {step === 2 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-bold text-white mb-1">Soil Electrochemical Telemetry</h3>
+              <h3 className="text-lg font-bold text-white mb-1">Soil test results</h3>
               <p className="text-xs text-slate-400">
-                Adjust N-P-K nutrient concentrations and soil pH. Liming/sulfur requirements update reactively.
+                Adjust soil pH and nutrient concentrations using the sliders.
               </p>
             </div>
 
@@ -256,7 +274,7 @@ export const AdvisoryWizard: React.FC = () => {
                 min="3.5"
                 max="10.0"
                 step="0.1"
-                value={ph}
+                aria-label="Soil pH" value={ph}
                 onChange={(e) => setPh(parseFloat(e.target.value))}
                 className="w-full accent-emerald-500 cursor-pointer"
               />
@@ -268,7 +286,7 @@ export const AdvisoryWizard: React.FC = () => {
 
               {/* Dynamic Liming / Sulfur Guidance based on master directive */}
               <div className="mt-3 text-xs p-2.5 rounded-lg border">
-                {ph < 5.5 ? (
+                {isDemo ? <span>Sample soil reading · pH {ph.toFixed(1)}</span> : ph < 5.5 ? (
                   <div className="bg-rose-950/40 border-rose-800/60 text-rose-300 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
                     <span><strong>Liming Protocol Triggered:</strong> Soil is acidic (pH &lt; 5.5). Gemini will prescribe Dolomitic Limestone @ 2.5 t/ha.</span>
@@ -300,7 +318,7 @@ export const AdvisoryWizard: React.FC = () => {
                   min="20"
                   max="500"
                   step="5"
-                  value={nitrogenPpm}
+                  aria-label="Nitrogen" value={nitrogenPpm}
                   onChange={(e) => setNitrogenPpm(parseInt(e.target.value))}
                   className="w-full accent-sky-500 cursor-pointer"
                 />
@@ -320,7 +338,7 @@ export const AdvisoryWizard: React.FC = () => {
                   min="5"
                   max="100"
                   step="1"
-                  value={phosphorusPpm}
+                  aria-label="Phosphorus" value={phosphorusPpm}
                   onChange={(e) => setPhosphorusPpm(parseInt(e.target.value))}
                   className="w-full accent-amber-500 cursor-pointer"
                 />
@@ -340,7 +358,7 @@ export const AdvisoryWizard: React.FC = () => {
                   min="50"
                   max="600"
                   step="10"
-                  value={potassiumPpm}
+                  aria-label="Potassium" value={potassiumPpm}
                   onChange={(e) => setPotassiumPpm(parseInt(e.target.value))}
                   className="w-full accent-emerald-500 cursor-pointer"
                 />
@@ -362,7 +380,7 @@ export const AdvisoryWizard: React.FC = () => {
                   step="0.05"
                   min="0.1"
                   max="5.0"
-                  value={organicCarbonPercent}
+                  aria-label="Organic carbon" value={Number.isNaN(organicCarbonPercent) ? '' : organicCarbonPercent}
                   onChange={(e) => setOrganicCarbonPercent(parseFloat(e.target.value))}
                   className="w-24 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-mono text-right"
                 />
@@ -376,7 +394,7 @@ export const AdvisoryWizard: React.FC = () => {
         {step === 3 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-bold text-white mb-1">Regional Micro-Climate Telemetry</h3>
+              <h3 className="text-lg font-bold text-white mb-1">Seasonal weather</h3>
               <p className="text-xs text-slate-400">Calibrate ambient temperature, precipitation forecast, and humidity.</p>
             </div>
 
@@ -389,12 +407,12 @@ export const AdvisoryWizard: React.FC = () => {
                 </div>
                 <input
                   type="number"
-                  value={avgTemperatureCelsius}
+                  aria-label="Average temperature" value={Number.isNaN(avgTemperatureCelsius) ? '' : avgTemperatureCelsius}
                   onChange={(e) => setAvgTemperatureCelsius(parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-lg font-mono font-bold text-white"
                 />
                 <span className="text-[10px] text-slate-500 font-mono mt-1 block">
-                  {((avgTemperatureCelsius * 9/5) + 32).toFixed(1)} °F
+                  {Number.isFinite(avgTemperatureCelsius) && `${((avgTemperatureCelsius * 9/5) + 32).toFixed(1)} °F`}
                 </span>
               </div>
 
@@ -406,7 +424,7 @@ export const AdvisoryWizard: React.FC = () => {
                 </div>
                 <input
                   type="number"
-                  value={rainfallForecastMm}
+                  aria-label="Rainfall forecast" value={Number.isNaN(rainfallForecastMm) ? '' : rainfallForecastMm}
                   onChange={(e) => setRainfallForecastMm(parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-lg font-mono font-bold text-white"
                 />
@@ -425,7 +443,7 @@ export const AdvisoryWizard: React.FC = () => {
                   type="number"
                   min="10"
                   max="100"
-                  value={relativeHumidityPercent}
+                  aria-label="Relative humidity" value={Number.isNaN(relativeHumidityPercent) ? '' : relativeHumidityPercent}
                   onChange={(e) => setRelativeHumidityPercent(parseFloat(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-lg font-mono font-bold text-white"
                 />
@@ -441,9 +459,9 @@ export const AdvisoryWizard: React.FC = () => {
         {step === 4 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-bold text-white mb-1">Synthesizing Agronomic Blueprint</h3>
+              <h3 className="text-lg font-bold text-white mb-1">Review your inputs</h3>
               <p className="text-xs text-slate-400">
-                Review your parameters before invoking Gemini 2.5 Pro for multi-stage advisory compilation.
+                Use Back to change any of these values.
               </p>
             </div>
 
@@ -458,7 +476,7 @@ export const AdvisoryWizard: React.FC = () => {
               <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
                 <span className="text-slate-500 text-[10px] font-mono block uppercase">Season</span>
                 <strong className="text-teal-300 block">{targetSeason}</strong>
-                <span className="text-slate-400 text-[10px]">{cropPreferences || 'Optimal Cash/Food'}</span>
+                <span className="text-slate-400 text-[10px]">{cropPreferences || (isDemo ? 'Seasonal example' : 'Optimal Cash/Food')}</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
@@ -477,8 +495,8 @@ export const AdvisoryWizard: React.FC = () => {
             <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-teal-950/40 border border-emerald-500/30 flex items-center gap-3">
               <Sparkles className="w-6 h-6 text-emerald-400 shrink-0 animate-pulse" />
               <div className="text-xs text-slate-300">
-                Submitting this telemetry will trigger Gemini 2.5 Pro to execute stoichiometric nutrient allocation,
-                irrigation splits, IPM protocols, and market monetization windows.
+                {isDemo ? 'This example uses a local calendar template. It does not call Gemini or provide farming advice.'
+                  : 'Generate a crop calendar from the selected field, soil and seasonal weather.'}
               </div>
             </div>
           </div>
@@ -512,10 +530,10 @@ export const AdvisoryWizard: React.FC = () => {
               type="button"
               onClick={handleGenerate}
               disabled={generateMutation.isPending}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs flex items-center gap-2 transition shadow-xl shadow-emerald-500/30 disabled:opacity-50"
+              className="px-3 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs flex items-center gap-2 transition shadow-xl shadow-emerald-500/30 disabled:opacity-50"
             >
               <Sparkles className="w-4 h-4" />
-              {generateMutation.isPending ? 'Synthesizing with Gemini 2.5 Pro...' : 'Synthesize Precision Advisory'}
+              {generateMutation.isPending ? 'Creating…' : 'Create calendar'}
             </button>
           )}
         </div>

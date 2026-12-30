@@ -1,6 +1,6 @@
 // client/src/App.tsx
-import React, { useState } from 'react';
-import { Routes, Route, Link, useLocation } from 'react-router-dom';
+import React from 'react';
+import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './pages/Dashboard';
@@ -10,11 +10,14 @@ import { AdvisoryDetail } from './pages/AdvisoryDetail';
 import { DiagnosticDoctor } from './pages/DiagnosticDoctor';
 import { HistoryPage } from './pages/HistoryPage';
 import { HostileTool } from './pages/HostileTool';
-import { Skull, Sprout, ArrowRightLeft } from 'lucide-react';
+import { isDemo } from './demo/store';
+import { Demo } from './demo/Demo';
+import { Skull, Sprout } from 'lucide-react';
 
 export const App: React.FC = () => {
   const location = useLocation();
-  const isHostile = location.pathname === '/' || location.pathname === '/hostile';
+  const isHostile = location.pathname === '/hostile';
+  if (isDemo && !isHostile) return <Demo />;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
@@ -45,7 +48,7 @@ export const App: React.FC = () => {
             </Link>
           ) : (
             <Link
-              to="/"
+              to="/hostile"
               className="px-2.5 py-0.5 rounded bg-[#ff0055]/20 text-[#ff0055] border border-[#ff0055]/40 hover:bg-[#ff0055]/30 transition flex items-center gap-1.5 text-[11px]"
             >
               <Skull className="w-3 h-3" />
@@ -68,6 +71,7 @@ export const App: React.FC = () => {
             </div>
             <main className="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full overflow-y-auto">
               <Routes>
+                <Route path="/" element={<Navigate to="/agri" replace />} />
                 <Route path="/agri" element={<Dashboard />} />
                 <Route path="/agri/fields" element={<FieldsPage />} />
                 <Route path="/agri/advisory/new" element={<AdvisoryWizard />} />

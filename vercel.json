@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:demo",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/agri", "destination": "/index.html" },
+    { "source": "/agri/:path*", "destination": "/index.html" },
+    { "source": "/advisory/:id", "destination": "/index.html" },
+    { "source": "/fields", "destination": "/index.html" },
+    { "source": "/history", "destination": "/index.html" },
+    { "source": "/diagnostics", "destination": "/index.html" },
+    { "source": "/hostile", "destination": "/index.html" }
+  ]
+}

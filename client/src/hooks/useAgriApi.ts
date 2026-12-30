@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Field, CropAdvisory, PathologyScan, DashboardStats, User } from '@shared/schema';
 import { CreateFieldInput, GenerateAdvisoryInput, PathologyScanInput } from '@shared/validators';
 
+import { addField, addPlan, isDemo, workspace } from '../demo/store';
+
 const API_BASE = '/api';
 
 // Fetch Headers with Tenant context
@@ -40,6 +42,7 @@ export function useFields() {
   return useQuery<Field[]>({
     queryKey: ['fields'],
     queryFn: async () => {
+      if (isDemo) return workspace().fields;
       const res = await fetch(`${API_BASE}/fields`, { headers: getHeaders() });
       if (!res.ok) throw new Error('Failed to fetch field plots');
       return res.json();
@@ -51,6 +54,7 @@ export function useCreateField() {
   const queryClient = useQueryClient();
   return useMutation<Field, Error, CreateFieldInput>({
     mutationFn: async (newField) => {
+      if (isDemo) return addField(newField);
       const res = await fetch(`${API_BASE}/fields`, {
         method: 'POST',
         headers: getHeaders(),
@@ -95,8 +99,9 @@ export function useAdvisory(id?: string) {
 
 export function useGenerateAdvisory() {
   const queryClient = useQueryClient();
-  return useMutation<CropAdvisory, Error, GenerateAdvisoryInput>({
+  return useMutation<Pick<CropAdvisory, 'id'>, Error, GenerateAdvisoryInput>({
     mutationFn: async (payload) => {
+      if (isDemo) return addPlan(payload);
       const res = await fetch(`${API_BASE}/advisories/generate`, {
         method: 'POST',
         headers: getHeaders(),

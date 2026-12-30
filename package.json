@@ -8,6 +8,8 @@
     "server:dev": "tsx watch server/index.ts",
     "client:dev": "vite",
     "build": "vite build && tsc -p server/tsconfig.json",
+    "build:demo": "vite build --mode demo",
+    "test:demo": "node --import tsx --test tests/demo.test.ts",
     "start": "node dist/server/index.js",
     "db:migrate": "tsx server/migrate.ts"
   },

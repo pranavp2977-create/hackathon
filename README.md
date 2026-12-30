@@ -1,7 +1,18 @@
-# AgriSmart AI & Hostile UI Architecture Suite
+# AgriSmart AI
+
+[Open the interactive crop planner](https://hackathon-one-snowy.vercel.app/agri) · [Start with a sample field](https://hackathon-one-snowy.vercel.app/agri/advisory/new)
+
+Select a field and season, adjust the soil readings, enter a rain forecast and create a crop calendar. Move the slider on the result to compare total rainfall over the same plot. The estimate uses the plot area and rainfall depth, before losses such as runoff.
+
+### How the public demo works
+
+- Vercel runs `npm run build:demo`. The static app includes three sample fields, a four-step form, a printable checklist and a rainfall comparison. It keeps changes in the current browser tab when session storage is available.
+- The demo uses templates and local calculations. It makes no Gemini calls, accepts no plant photos and provides no farming recommendations. To try the full Express application, follow Quick Start below.
+- To test and preview locally, run `npm ci`, `npm run test:demo`, `npm run build:demo` and `npx vite preview`. Open `/agri`. Reload a calendar in the same tab to confirm that the route and data survive refresh.
+- The separate experimental interface remains at `/hostile`. The home page opens AgriSmart.
 
 ## 1. AgriSmart AI: Precision Agriculture & Crop Advisory Assistant
-An enterprise-grade, full-stack agronomic decision support platform built with **React (v18)**, **Vite**, **Tailwind CSS**, **TanStack Query**, **Node.js/Express**, and **Google Gen AI SDK (`@google/genai`)**.
+A full-stack prototype built with **React (v18)**, **Vite**, **Tailwind CSS**, **TanStack Query**, **Node.js/Express**, and **Google Gen AI SDK (`@google/genai`)**.
 
 ### Key Features
 - **Executive Dashboard**: Real-time aggregated farm metrics (acres under management, active plots, critical risks, soil health index) and localized micro-climate telemetry.

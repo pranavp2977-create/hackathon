@@ -27,7 +27,7 @@ export const Sidebar: React.FC = () => {
   const { data: stats } = useDashboardStats();
 
   const navItems: NavItem[] = [
-    { to: '/', label: 'Executive Dashboard', icon: LayoutDashboard },
+    { to: '/agri', label: 'Executive Dashboard', icon: LayoutDashboard },
     { to: '/fields', label: 'Field Manager', icon: MapPin, badge: stats?.registeredFieldsCount ?? 3 },
     { to: '/advisory/new', label: 'Generate Advisory', icon: Sparkles, highlight: true },
     { to: '/diagnostics', label: 'Visual Crop Doctor', icon: Microscope, badge: stats?.criticalRisksCount ? 'Alert' : undefined },
@@ -48,7 +48,7 @@ export const Sidebar: React.FC = () => {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/'}
+              end={item.to === '/agri'}
               className={({ isActive }) =>
                 `group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   isActive
